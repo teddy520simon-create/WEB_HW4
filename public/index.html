@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>衛生紙價格追蹤器 - 居家生活記帳</title>
+    <style>
+        :root {
+            --paper: #fffdf8;
+            --paper-soft: #f6efe3;
+            --ink: #433628;
+            --muted: #7d6b58;
+            --accent-deep: #8f5b27;
+            --border: #ead8c0;
+            --shadow: 0 20px 45px rgba(102, 68, 31, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Microsoft JhengHei", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(255, 234, 203, 0.9), transparent 34%),
+                radial-gradient(circle at right top, rgba(248, 223, 184, 0.75), transparent 28%),
+                linear-gradient(180deg, #fff8ee 0%, #f7efe4 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: auto;
+            background: rgba(255, 253, 248, 0.92);
+            backdrop-filter: blur(10px);
+            padding: 28px;
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(234, 216, 192, 0.9);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 18px;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #f3e5cf;
+            color: var(--accent-deep);
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        h1 {
+            margin: 14px 0 10px;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            line-height: 1.06;
+            color: var(--accent-deep);
+        }
+
+        .lede {
+            margin: 0;
+            max-width: 44rem;
+            color: var(--muted);
+            font-size: 1.03rem;
+            line-height: 1.75;
+        }
+
+        .hero-art {
+            position: relative;
+            min-height: 180px;
+            border-radius: 24px;
+            background: linear-gradient(145deg, #fff7ec, #f5e4ca);
+            border: 1px solid #ead6bb;
+            overflow: hidden;
+        }
+
+        .roll {
+            position: absolute;
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 36% 34%, #fff 0 27%, #efe2cf 28% 53%, #d7bd93 54% 68%, #c79f6e 69% 100%);
+        }
+
+        .roll.one { left: 22px; top: 30px; }
+        .roll.two { right: 24px; top: 18px; transform: scale(0.92); }
+        .roll.three { left: 108px; bottom: 16px; transform: scale(0.75); }
+
+        .roll-label {
+            position: absolute;
+            left: 18px;
+            bottom: 16px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.76);
+            color: var(--accent-deep);
+            font-weight: 700;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: 18px 0 24px;
+        }
+
+        .stat {
+            background: linear-gradient(180deg, #fffaf2, #f7ead5);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .stat .label {
+            display: block;
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .stat .value {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--accent-deep);
+        }
+
+        .stat .note {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            background: var(--paper-soft);
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid #ead8c2;
+        }
+
+        input {
+            flex: 1;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            min-width: 160px;
+            background: rgba(255,255,255,0.9);
+            color: var(--ink);
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(180deg, #d29a57, #b87634);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 10px 0 18px 0;
+            font-size: 16px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.95);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 18px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.78);
+            border: 1px solid var(--border);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #efe1cf;
+        }
+
+        th {
+            background: linear-gradient(180deg, #d9a15a, #bf7c36);
+            color: white;
+            font-weight: 800;
+        }
+
+        .price-tag { font-weight: bold; color: #a95e1e; }
+
+        .footer-note {
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 0.92rem;
+            text-align: right;
+        }
+
+        .empty-state {
+            display: none;
+            padding: 22px;
+            text-align: center;
+            color: var(--muted);
+            background: #fffaf3;
+            border: 1px dashed #e2c9ab;
+            border-radius: 18px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 760px) {
+            body { padding: 14px; }
+            .container { padding: 18px; border-radius: 22px; }
+            .hero { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: 1fr; }
+            .hero-art { min-height: 150px; }
+            th, td { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div>
+                <span class="eyebrow">📊 居家生活用品追蹤</span>
+                <h1>衛生紙價格追蹤器</h1>
+                <p class="lede">記錄每次購買的價格，幫助你輕鬆掌握日常消耗品的價格波動，在最划算的時機聰明購物，不再買貴！</p>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="roll one"></div>
+                <div class="roll two"></div>
+                <div class="roll three"></div>
+                <div class="roll-label">日常消耗品追蹤</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <span class="label">記錄總筆數</span>
+                <span class="value" id="statCount">-</span>
+                <span class="note">歷史購買記錄</span>
+            </div>
+            <div class="stat">
+                <span class="label">最新價格</span>
+                <span class="value" id="statLatest">-</span>
+                <span class="note">最近一次購買</span>
+            </div>
+            <div class="stat">
+                <span class="label">歷史最高價</span>
+                <span class="value" id="statMax">-</span>
+                <span class="note">記錄中的最高金額</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <input type="date" id="date">
+            <input type="text" id="name" placeholder="商品名稱 (例如：某品牌抽取式衛生紙 110抽8包)">
+            <input type="number" id="price" placeholder="價格 (元)">
+            <button onclick="saveData()">新增記錄</button>
+        </div>
+
+        <input type="text" class="search-box" id="searchInput" placeholder="搜尋日期、名稱或價格..." onkeyup="filterTable()">
+
+        <table id="priceTable">
+            <thead>
+                <tr>
+                    <th>購買日期</th>
+                    <th>商品名稱</th>
+                    <th>價格</th>
+                </tr>
+            </thead>
+            <tbody id="dataRows"></tbody>
+        </table>
+
+        <div class="empty-state" id="emptyState">目前沒有任何記錄，請在上方新增您的第一筆資料。</div>
+
+        <div class="footer-note">預設推薦格式：某品牌抽取式衛生紙 (110抽8包)</div>
+    </div>
+
+    <script>
+        async function loadData() {
+            try {
+                // 注意：這裡需要有後端 API 支援，否則在純靜態網頁下會報錯
+                const res = await fetch('/api/prices');
+                const data = await res.json();
+                const rows = document.getElementById('dataRows');
+                const emptyState = document.getElementById('emptyState');
+                const statCount = document.getElementById('statCount');
+                const statLatest = document.getElementById('statLatest');
+                const statMax = document.getElementById('statMax');
+
+                // 依日期排序（新到舊）
+                data.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                statCount.textContent = `${data.length} 筆`;
+                statLatest.textContent = data.length ? `$ ${data[0].price}` : '-';
+                statMax.textContent = data.length ? `$ ${Math.max(...data.map(item => Number(item.price)))}` : '-';
+
+                rows.innerHTML = data.map(item => `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.name}</td>
+                        <td class="price-tag">$ ${item.price}</td>
+                    </tr>
+                `).join('');
+
+                emptyState.style.display = data.length ? 'none' : 'block';
+            } catch (error) {
+                console.error('載入資料失敗:', error);
+                // 為了前端預覽不報錯，可以在這裡寫死一些假資料作為開發測試用
+            }
+        }
+
+        async function saveData() {
+            const date = document.getElementById('date').value;
+            const name = document.getElementById('name').value;
+            const price = document.getElementById('price').value;
+
+            if (!date || !name || !price) return alert('請完整填寫日期、商品名稱與價格！');
+
+            try {
+                await fetch('/api/prices', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, name, price })
+                });
+
+                document.getElementById('name').value = '某品牌抽取式衛生紙 (110抽8包)';
+                document.getElementById('price').value = '';
+                loadData();
+            } catch (error) {
+                console.error('儲存失敗:', error);
+                alert('儲存失敗，請確認後端伺服器是否正常運作。');
+            }
+        }
+
+        function filterTable() {
+            const input = document.getElementById('searchInput').value.toUpperCase();
+            const trs = document.querySelectorAll('#dataRows tr');
+            trs.forEach(tr => {
+                const text = tr.innerText.toUpperCase();
+                tr.style.display = text.includes(input) ? '' : 'none';
+            });
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
